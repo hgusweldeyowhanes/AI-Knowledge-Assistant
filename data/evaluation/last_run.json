@@ -1,0 +1,169 @@
+{
+  "n": 20,
+  "faithfulness": 0.87,
+  "answer_relevancy": 0.607,
+  "context_precision": 1.0,
+  "expected_overlap": 0.85,
+  "rows": [
+    {
+      "question": "How many remote days are allowed per week?",
+      "expected": "3 days per week",
+      "answer": "Remote work\n\nEmployees may work remotely up to **3 days per week**. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.824,
+      "relevancy": 0.5,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What are core collaboration hours?",
+      "expected": "11:00\u201316:00",
+      "answer": "Core collaboration hours are 11:00\u201316:00 in the employee's local timezone. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.833,
+      "relevancy": 0.8,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How much PTO do full-time employees get?",
+      "expected": "20 days",
+      "answer": "Time off\n\nFull-time employees receive **20 days of paid time off (PTO)** per calendar year, accrued monthly. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.857,
+      "relevancy": 0.5,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How many unused PTO days can roll over?",
+      "expected": "5 days",
+      "answer": "Unused PTO up to 5 days rolls into the next year; anything above 5 days is forfeited on 31 December. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.875,
+      "relevancy": 0.375,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How many sick days are provided each year?",
+      "expected": "10 days",
+      "answer": "Sick leave is separate: **10 days per year**, and a doctor's note is required after 3 consecutive sick days. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.87,
+      "relevancy": 0.375,
+      "context_precision": 1.0
+    },
+    {
+      "question": "When is a doctor's note required for sick leave?",
+      "expected": "after 3 consecutive sick days",
+      "answer": "Sick leave is separate: **10 days per year**, and a doctor's note is required after 3 consecutive sick days. Parental leave is 16 weeks at full pay for the primary caregiver and 6 weeks for the secondary caregiver. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.914,
+      "relevancy": 0.9,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How long is parental leave for the primary caregiver?",
+      "expected": "16 weeks",
+      "answer": "Parental leave is 16 weeks at full pay for the primary caregiver and 6 weeks for the secondary caregiver. Economy class is the default for flights under 6 hours. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.889,
+      "relevancy": 0.778,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Must customer data be sent to personal email?",
+      "expected": "Do not send customer data to personal email",
+      "answer": "**Do not send customer data to personal email or unapproved SaaS tools.**\n\nVPN is required on public Wi-Fi. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.88,
+      "relevancy": 0.625,
+      "context_precision": 1.0
+    },
+    {
+      "question": "When must a lost device be reported?",
+      "expected": "within 2 hours",
+      "answer": "Report a lost device to security@northwindlabs.example within 2 hours. A remote day must be marked in the HR portal at least 24 hours in advance. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.9,
+      "relevancy": 0.714,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What is the expense pre-approval threshold for travel?",
+      "expected": "$400",
+      "answer": "Parental leave is 16 weeks at full pay for the primary caregiver and 6 weeks for the secondary caregiver. Expenses\n\nTravel requires pre-approval above $400. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.893,
+      "relevancy": 0.667,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What is the domestic meal per diem?",
+      "expected": "$75/day",
+      "answer": "Per-diem meals are $75/day domestic. Learning budget is $1,200 per year for courses, conferences, or books related to the role. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.893,
+      "relevancy": 0.714,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Is alcohol reimbursable?",
+      "expected": "not reimbursable except for approved customer dinners",
+      "answer": "Alcohol is not reimbursable except for approved customer dinners. bove 5 days is forfeited on 31 December. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.864,
+      "relevancy": 1.0,
+      "context_precision": 1.0
+    },
+    {
+      "question": "When does health insurance start?",
+      "expected": "day 1",
+      "answer": "Benefits\n\nHealth insurance starts on day 1. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.75,
+      "relevancy": 0.4,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What is the 401(k) match?",
+      "expected": "4%",
+      "answer": "A 401(k) match of 4% applies after 90 days of employment. Learning budget is $1,200 per year for courses, conferences, or books related to the role. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.909,
+      "relevancy": 0.833,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What is the annual learning budget?",
+      "expected": "$1,200",
+      "answer": "Learning budget is $1,200 per year for courses, conferences, or books related to the role. Parental leave is 16 weeks at full pay for the primary caregiver and 6 weeks for the secondary caregiver. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.912,
+      "relevancy": 0.667,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How do employees report harassment?",
+      "expected": "People Ops or ethics@northwindlabs.example",
+      "answer": "Remote work\n\nEmployees may work remotely up to **3 days per week**. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.824,
+      "relevancy": 0.2,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Do fully remote roles have an office-day requirement?",
+      "expected": "do not have an office-day requirement",
+      "answer": "Those roles do not have an office-day requirement, but they attend a quarterly onsite week in the home hub. Fully remote roles are listed as \"Remote\" on the offer letter. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.912,
+      "relevancy": 1.0,
+      "context_precision": 1.0
+    },
+    {
+      "question": "How long can a manager require extra office presence without People Ops?",
+      "expected": "30 calendar days",
+      "answer": "Managers may temporarily require office presence during a launch, incident, or performance-improvement plan. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.85,
+      "relevancy": 0.333,
+      "context_precision": 1.0
+    },
+    {
+      "question": "What email is used for lost devices?",
+      "expected": "security@northwindlabs.example",
+      "answer": "Parental leave is 16 weeks at full pay for the primary caregiver and 6 weeks for the secondary caregiver. **Do not send customer data to personal email or unapproved SaaS tools.**\n\nVPN is required on public Wi-Fi. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.923,
+      "relevancy": 0.429,
+      "context_precision": 1.0
+    },
+    {
+      "question": "Does 401(k) matching start immediately?",
+      "expected": "after 90 days",
+      "answer": "A 401(k) match of 4% applies after 90 days of employment. [Source: employee_handbook.md, page 1]",
+      "faithfulness": 0.824,
+      "relevancy": 0.333,
+      "context_precision": 1.0
+    }
+  ]
+}

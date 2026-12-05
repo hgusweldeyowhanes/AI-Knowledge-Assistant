@@ -1,0 +1,82 @@
+[
+  {
+    "question": "How many remote days are allowed per week?",
+    "expected": "3 days per week"
+  },
+  {
+    "question": "What are core collaboration hours?",
+    "expected": "11:00–16:00"
+  },
+  {
+    "question": "How much PTO do full-time employees get?",
+    "expected": "20 days"
+  },
+  {
+    "question": "How many unused PTO days can roll over?",
+    "expected": "5 days"
+  },
+  {
+    "question": "How many sick days are provided each year?",
+    "expected": "10 days"
+  },
+  {
+    "question": "When is a doctor's note required for sick leave?",
+    "expected": "after 3 consecutive sick days"
+  },
+  {
+    "question": "How long is parental leave for the primary caregiver?",
+    "expected": "16 weeks"
+  },
+  {
+    "question": "Must customer data be sent to personal email?",
+    "expected": "Do not send customer data to personal email"
+  },
+  {
+    "question": "When must a lost device be reported?",
+    "expected": "within 2 hours"
+  },
+  {
+    "question": "What is the expense pre-approval threshold for travel?",
+    "expected": "$400"
+  },
+  {
+    "question": "What is the domestic meal per diem?",
+    "expected": "$75/day"
+  },
+  {
+    "question": "Is alcohol reimbursable?",
+    "expected": "not reimbursable except for approved customer dinners"
+  },
+  {
+    "question": "When does health insurance start?",
+    "expected": "day 1"
+  },
+  {
+    "question": "What is the 401(k) match?",
+    "expected": "4%"
+  },
+  {
+    "question": "What is the annual learning budget?",
+    "expected": "$1,200"
+  },
+  {
+    "question": "How do employees report harassment?",
+    "expected": "People Ops or ethics@northwindlabs.example"
+  },
+  {
+    "question": "Do fully remote roles have an office-day requirement?",
+    "expected": "do not have an office-day requirement"
+  },
+  {
+    "question": "How long can a manager require extra office presence without People Ops?",
+    "expected": "30 calendar days"
+  },
+  {
+    "question": "What email is used for lost devices?",
+    "expected": "security@northwindlabs.example"
+  },
+  {
+    "question": "Does 401(k) matching start immediately?",
+    "expected": "after 90 days"
+  }
+]
