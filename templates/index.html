@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Knowledge Assistant</title>
+  <style>
+    :root {
+      --bg: #f4efe4;
+      --ink: #1a1714;
+      --muted: #5c564c;
+      --card: #fffaf1;
+      --line: #ddd4c4;
+      --accent: #1f5c4d;
+      --accent-soft: #e4efe9;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 36px 18px 80px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    .lede { color: var(--muted); line-height: 1.5; }
+    .badge { color: var(--accent); font-family: "Segoe UI", sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .grid { display: grid; gap: 16px; margin-top: 22px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 0.9fr 1.1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    input, textarea { width: 100%; font: 1rem "Segoe UI", sans-serif; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+    textarea { min-height: 90px; }
+    button { font: 0.95rem "Segoe UI", sans-serif; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+    button.secondary { background: var(--accent-soft); color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .src {
+      font-family: "Segoe UI", sans-serif; font-size: 0.85rem;
+      border-top: 1px solid var(--line); padding: 10px 0; margin-top: 8px; color: var(--muted);
+      cursor: pointer; border-radius: 8px;
+    }
+    .src:hover { background: var(--accent-soft); color: var(--ink); padding-left: 8px; padding-right: 8px; }
+    .answer { white-space: pre-wrap; line-height: 1.55; }
+    .docs { font-family: "Segoe UI", sans-serif; font-size: 0.88rem; }
+    .doc-row { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+    .doc-row label { cursor: pointer; line-height: 1.35; }
+    .error { color: #9b1c1c; font-family: "Segoe UI", sans-serif; }
+    .hint { font-family: "Segoe UI", sans-serif; font-size: 0.8rem; color: var(--muted); margin: 8px 0 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      font: 0.85rem "Segoe UI", sans-serif; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; text-align: left;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(26, 23, 20, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(640px, 100%); max-height: min(80vh, 720px); overflow: auto;
+      background: var(--card); border-radius: 14px; border: 1px solid var(--line); padding: 18px;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .modal h3 { margin: 0 0 8px; font-family: Georgia, serif; }
+    .modal pre {
+      white-space: pre-wrap; line-height: 1.5; background: #f7f2e8; border-radius: 10px;
+      padding: 12px; margin: 12px 0 0; font-size: 0.92rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute; left: 0; top: 0; width: 100%; padding: 24px;
+        background: white; color: black; font-family: Georgia, serif;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">RAG · embeddings · citations</div>
+    <h1>AI Knowledge Assistant</h1>
+    <p class="lede">Upload private PDFs, Word, Markdown, or text. Ask a question. Answers stay grounded in your files, with source citations. Select multiple documents to compare.</p>
+    <div class="grid">
+      <section class="card no-print">
+        <h2 style="margin-top:0;font-size:1.1rem;">Documents</h2>
+        <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md" />
+        <div class="actions"><button type="button" id="upload">Index files</button></div>
+        <p class="hint">Check files to scope retrieval. Two or more selected → compare mode.</p>
+        <div class="docs" id="doclist" style="margin-top:12px"></div>
+      </section>
+      <section class="card">
+        <h2 style="margin-top:0;font-size:1.1rem;">Ask</h2>
+        <textarea id="q">How many remote days are allowed per week?</textarea>
+        <div class="actions no-print">
+          <button type="button" id="ask">Ask</button>
+          <button type="button" class="secondary" id="exportMd" disabled>Export Markdown</button>
+          <button type="button" class="secondary" id="printPdf" disabled>Print / Save PDF</button>
+        </div>
+        <p class="error" id="err" hidden></p>
+        <div id="printArea">
+          <p class="answer" id="answer"></p>
+          <div id="sources"></div>
+        </div>
+        <div class="chips no-print" id="followups"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop no-print" id="preview" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal">
+      <h3 id="previewTitle">Source preview</h3>
+      <p class="hint" id="previewMeta"></p>
+      <pre id="previewText"></pre>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="closePreview">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const err = document.getElementById("err");
+    const followupsEl = document.getElementById("followups");
+    const preview = document.getElementById("preview");
+    let sessionId = localStorage.getItem("ragSession") || crypto.randomUUID();
+    localStorage.setItem("ragSession", sessionId);
+    let lastResult = null;
+    let docsCache = [];
+
+    function selectedDocIds() {
+      return [...document.querySelectorAll(".doc-check:checked")].map((el) => el.value);
+    }
+
+    async function refreshDocs() {
+      const rows = await fetch("/documents").then((r) => r.json());
+      docsCache = Array.isArray(rows) ? rows : [];
+      const previously = new Set(selectedDocIds());
+      const list = document.getElementById("doclist");
+      if (!docsCache.length) {
+        list.innerHTML = "No documents yet. The sample handbook is indexed on first start.";
+        return;
+      }
+      list.innerHTML = docsCache.map((d) => `
+        <div class="doc-row">
+          <input class="doc-check" type="checkbox" id="doc-${d.id}" value="${d.id}" ${previously.has(d.id) ? "checked" : ""} />
+          <label for="doc-${d.id}"><strong>${d.filename}</strong><br>${d.chunks} chunks</label>
+        </div>
+      `).join("");
+    }
+
+    async function askQuestion(question) {
+      err.hidden = true;
+      followupsEl.innerHTML = "";
+      const document_ids = selectedDocIds();
+      const res = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          session_id: sessionId,
+          top_k: 5,
+          document_ids: document_ids.length ? document_ids : null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.hidden = false;
+        err.textContent = data.detail || "Query failed";
+        return;
+      }
+      sessionId = data.session_id;
+      localStorage.setItem("ragSession", sessionId);
+      lastResult = data;
+      document.getElementById("answer").textContent = data.answer;
+      document.getElementById("exportMd").disabled = false;
+      document.getElementById("printPdf").disabled = false;
+      document.getElementById("sources").innerHTML = (data.sources || []).map((s) =>
+        `<div class="src" data-chunk="${s.chunk_id}" role="button" tabindex="0">
+          <strong>${s.document}</strong>${s.page ? " · p." + s.page : ""} · score ${s.score}
+          <br>${s.snippet}
+          <br><span style="color:var(--accent)">Click to preview full chunk</span>
+        </div>`
+      ).join("");
+      followupsEl.innerHTML = (data.follow_ups || []).map((q) =>
+        `<button type="button" class="chip" data-q="${q.replace(/"/g, "&quot;")}">${q}</button>`
+      ).join("");
+    }
+
+    document.getElementById("upload").onclick = async () => {
+      err.hidden = true;
+      const files = document.getElementById("files").files;
+      if (!files.length) return;
+      const body = new FormData();
+      for (const f of files) body.append("files", f);
+      const res = await fetch("/upload", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) { err.hidden = false; err.textContent = data.detail || "Upload failed"; return; }
+      refreshDocs();
+    };
+
+    document.getElementById("ask").onclick = () => askQuestion(document.getElementById("q").value);
+
+    followupsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      const q = btn.getAttribute("data-q");
+      document.getElementById("q").value = q;
+      askQuestion(q);
+    });
+
+    document.getElementById("sources").addEventListener("click", async (e) => {
+      const row = e.target.closest(".src");
+      if (!row) return;
+      const chunkId = row.getAttribute("data-chunk");
+      if (!chunkId) return;
+      const res = await fetch(`/chunks/${chunkId}`);
+      const data = await res.json();
+      if (!res.ok) {
+        err.hidden = false;
+        err.textContent = data.detail || "Could not load chunk";
+        return;
+      }
+      document.getElementById("previewTitle").textContent = data.filename;
+      document.getElementById("previewMeta").textContent =
+        (data.page != null ? `Page ${data.page} · ` : "") + `Chunk ${data.id}`;
+      document.getElementById("previewText").textContent = data.text;
+      preview.classList.add("open");
+    });
+
+    document.getElementById("closePreview").onclick = () => preview.classList.remove("open");
+    preview.addEventListener("click", (e) => {
+      if (e.target === preview) preview.classList.remove("open");
+    });
+
+    document.getElementById("exportMd").onclick = async () => {
+      if (!lastResult) return;
+      const res = await fetch("/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: document.getElementById("q").value,
+          answer: lastResult.answer,
+          sources: lastResult.sources || [],
+          session_id: sessionId,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        err.hidden = false;
+        err.textContent = data.detail || "Export failed";
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rag-export.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("printPdf").onclick = () => {
+      if (!lastResult) return;
+      window.print();
+    };
+
+    refreshDocs();
+  </script>
+</body>
+</html>
