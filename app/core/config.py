@@ -10,10 +10,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "AI Knowledge Assistant"
-    debug: bool = True
+    debug: bool = False
     host: str = "0.0.0.0"
     port: int = 8000
     api_key: str = ""
+    secret_key: str = "change-me-before-selling"
+    admin_email: str = "admin@example.com"
+    admin_password: str = "change-me-now"
+    cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000"
+    min_vector_score: float = 0.18
+    session_hours: int = 12
 
     openai_api_key: str = ""
     openai_base_url: str = ""
