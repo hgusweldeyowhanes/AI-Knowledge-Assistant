@@ -6,89 +6,221 @@
   <title>AI Knowledge Assistant</title>
   <style>
     :root {
-      --bg: #f4efe4;
-      --ink: #1a1714;
-      --muted: #5c564c;
-      --card: #fffaf1;
-      --line: #ddd4c4;
-      --accent: #1f5c4d;
-      --accent-soft: #e4efe9;
+      --bg: #f3f5f8;
+      --ink: #15202b;
+      --muted: #5b6775;
+      --card: #ffffff;
+      --line: #d9e0e8;
+      --accent: #0f6e56;
+      --accent-soft: #e7f4ef;
+      --danger: #9b2c2c;
+      --shadow: 0 18px 40px rgba(21, 32, 43, 0.08);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 36px 18px 80px; }
-    h1 { font-size: 2rem; margin: 0 0 8px; }
-    .lede { color: var(--muted); line-height: 1.5; }
-    .badge { color: var(--accent); font-family: "Segoe UI", sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
-    .grid { display: grid; gap: 16px; margin-top: 22px; }
-    @media (min-width: 860px) { .grid { grid-template-columns: 0.9fr 1.1fr; } }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    input, textarea { width: 100%; font: 1rem "Segoe UI", sans-serif; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
-    textarea { min-height: 90px; }
-    button { font: 0.95rem "Segoe UI", sans-serif; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    h1, h2, h3 { margin: 0; font-weight: 650; }
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    .brand {
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .login-card h1 { font-size: 1.7rem; margin: 10px 0 8px; }
+    .lede { color: var(--muted); line-height: 1.5; margin: 0 0 22px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin: 12px 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      font: 1rem "Segoe UI", system-ui, sans-serif;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="checkbox"] { width: auto; padding: 0; }
+    input[type="file"] { width: 100%; padding: 8px; }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      font: 0.95rem "Segoe UI", system-ui, sans-serif;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
     button.secondary { background: var(--accent-soft); color: var(--accent); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .error { color: var(--danger); font-size: 0.9rem; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar h1 { font-size: 1.15rem; }
+    .who { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .workspace {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 22px 18px 64px;
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 920px) {
+      .workspace { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .card h2 { font-size: 1.02rem; margin-bottom: 12px; }
+    .docs { font-size: 0.9rem; }
+    .doc-row { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; }
+    .doc-row label { cursor: pointer; line-height: 1.35; flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font-weight: 500; }
+    .stack { display: grid; gap: 8px; }
+    .team { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    .danger { background: var(--danger); }
     .src {
-      font-family: "Segoe UI", sans-serif; font-size: 0.85rem;
-      border-top: 1px solid var(--line); padding: 10px 0; margin-top: 8px; color: var(--muted);
-      cursor: pointer; border-radius: 8px;
+      font-size: 0.86rem;
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+      margin-top: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 8px;
     }
     .src:hover { background: var(--accent-soft); color: var(--ink); padding-left: 8px; padding-right: 8px; }
-    .answer { white-space: pre-wrap; line-height: 1.55; }
-    .docs { font-family: "Segoe UI", sans-serif; font-size: 0.88rem; }
-    .doc-row { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
-    .doc-row label { cursor: pointer; line-height: 1.35; }
-    .error { color: #9b1c1c; font-family: "Segoe UI", sans-serif; }
-    .hint { font-family: "Segoe UI", sans-serif; font-size: 0.8rem; color: var(--muted); margin: 8px 0 0; }
+    .answer { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; margin: 16px 0 0; }
+    .src { overflow-wrap: anywhere; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip {
-      font: 0.85rem "Segoe UI", sans-serif; background: var(--accent-soft); color: var(--accent);
-      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; text-align: left;
+      font: 0.85rem "Segoe UI", system-ui, sans-serif;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      text-align: left;
     }
     .chip:hover { border-color: var(--accent); }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(26, 23, 20, 0.45);
+      position: fixed; inset: 0; background: rgba(21, 32, 43, 0.45);
       display: none; align-items: center; justify-content: center; padding: 18px; z-index: 40;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: min(640px, 100%); max-height: min(80vh, 720px); overflow: auto;
-      background: var(--card); border-radius: 14px; border: 1px solid var(--line); padding: 18px;
-      font-family: "Segoe UI", sans-serif;
+      background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: 18px;
     }
-    .modal h3 { margin: 0 0 8px; font-family: Georgia, serif; }
     .modal pre {
-      white-space: pre-wrap; line-height: 1.5; background: #f7f2e8; border-radius: 10px;
+      white-space: pre-wrap; line-height: 1.5; background: #f6f8fb; border-radius: 10px;
       padding: 12px; margin: 12px 0 0; font-size: 0.92rem;
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    details { margin-top: 18px; }
+    details summary { cursor: pointer; font-weight: 650; }
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea {
         position: absolute; left: 0; top: 0; width: 100%; padding: 24px;
-        background: white; color: black; font-family: Georgia, serif;
+        background: white; color: black;
       }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="badge">RAG · embeddings · citations</div>
-    <h1>AI Knowledge Assistant</h1>
-    <p class="lede">Upload private PDFs, Word, Markdown, or text. Ask a question. Answers stay grounded in your files, with source citations. Select multiple documents to compare.</p>
-    <div class="grid">
+  <div class="login-shell" id="loginShell">
+    <section class="login-card no-print" id="loginCard">
+      <div class="brand">Private document assistant</div>
+      <h1>AI Knowledge Assistant</h1>
+      <p class="lede">Sign in to search your team’s documents. Answers cite the source page.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="admin@example.com" autocomplete="username" />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+      <div class="actions"><button type="button" id="login">Sign in</button></div>
+      <p class="error" id="loginErr" hidden></p>
+    </section>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar no-print">
+      <div>
+        <div class="brand">Private document assistant</div>
+        <h1>AI Knowledge Assistant</h1>
+        <div class="who" id="who"></div>
+      </div>
+      <button type="button" class="secondary" id="logout">Sign out</button>
+    </header>
+    <div class="workspace">
       <section class="card no-print">
-        <h2 style="margin-top:0;font-size:1.1rem;">Documents</h2>
-        <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md" />
-        <div class="actions"><button type="button" id="upload">Index files</button></div>
-        <p class="hint">Check files to scope retrieval. Two or more selected → compare mode.</p>
-        <div class="docs" id="doclist" style="margin-top:12px"></div>
+        <h2>Documents</h2>
+        <div id="adminTools">
+          <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md" />
+          <div class="actions"><button type="button" id="upload">Index files</button></div>
+        </div>
+        <p class="hint">Select files to limit the search. Two or more selected files turn on compare mode.</p>
+        <div class="docs" id="doclist"></div>
+        <div id="adminPanel" hidden>
+          <h2 style="margin-top:18px;">Team</h2>
+          <div class="stack">
+            <input id="newEmail" type="email" placeholder="Teammate email" />
+            <input id="newPassword" type="password" placeholder="Temporary password" />
+            <select id="newRole">
+              <option value="member">Member — can ask and export</option>
+              <option value="admin">Admin — can upload and manage users</option>
+            </select>
+            <div class="actions"><button type="button" id="addUser">Add user</button></div>
+          </div>
+          <div class="team" id="userlist"></div>
+          <h2 style="margin-top:18px;">Recent activity</h2>
+          <div class="team" id="auditlist"></div>
+        </div>
+        <details>
+          <summary>Account</summary>
+          <div class="stack" style="margin-top:10px;">
+            <input id="currentPassword" type="password" placeholder="Current password" autocomplete="current-password" />
+            <input id="nextPassword" type="password" placeholder="New password" autocomplete="new-password" />
+            <div class="actions"><button type="button" class="secondary" id="savePassword">Update password</button></div>
+          </div>
+        </details>
       </section>
       <section class="card">
-        <h2 style="margin-top:0;font-size:1.1rem;">Ask</h2>
+        <h2>Ask</h2>
         <textarea id="q">How many remote days are allowed per week?</textarea>
         <div class="actions no-print">
           <button type="button" id="ask">Ask</button>
@@ -124,13 +256,79 @@
     localStorage.setItem("ragSession", sessionId);
     let lastResult = null;
     let docsCache = [];
+    let token = localStorage.getItem("ragToken") || "";
+    let role = "";
+
+    function authHeaders(extra) {
+      return Object.assign({ Authorization: "Bearer " + token }, extra || {});
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[ch]));
+    }
+
+    function renderAnswer(text) {
+      return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function detailText(data, fallback) {
+      if (!data) return fallback;
+      if (typeof data.detail === "string") return data.detail;
+      return fallback;
+    }
+
+    function showLogin() {
+      document.getElementById("loginShell").hidden = false;
+      document.getElementById("loginCard").hidden = false;
+      document.getElementById("app").hidden = true;
+    }
+
+    function showApp(user) {
+      role = user.role;
+      document.getElementById("loginShell").hidden = true;
+      document.getElementById("loginCard").hidden = true;
+      document.getElementById("app").hidden = false;
+      document.getElementById("who").textContent = user.email + " · " + user.role;
+      document.getElementById("adminTools").hidden = user.role !== "admin";
+      document.getElementById("adminPanel").hidden = user.role !== "admin";
+      refreshDocs();
+      if (user.role === "admin") refreshAdmin();
+    }
+
+    async function refreshAdmin() {
+      const users = await fetch("/auth/users", { headers: authHeaders() }).then((r) => r.json());
+      const audit = await fetch("/audit", { headers: authHeaders() }).then((r) => r.json());
+      document.getElementById("userlist").innerHTML = (Array.isArray(users) ? users : []).map((u) =>
+        `<div>${esc(u.email)} · ${esc(u.role)}</div>`
+      ).join("") || "No users yet.";
+      document.getElementById("auditlist").innerHTML = (Array.isArray(audit) ? audit : []).slice(0, 8).map((row) =>
+        `<div>${esc(row.created_at)} · ${esc(row.email || "system")} · ${esc(row.action)}</div>`
+      ).join("") || "No activity yet.";
+    }
+
+    async function restoreSession() {
+      if (!token) {
+        showLogin();
+        return;
+      }
+      const res = await fetch("/auth/me", { headers: authHeaders() });
+      if (!res.ok) {
+        token = "";
+        localStorage.removeItem("ragToken");
+        showLogin();
+        return;
+      }
+      showApp(await res.json());
+    }
 
     function selectedDocIds() {
       return [...document.querySelectorAll(".doc-check:checked")].map((el) => el.value);
     }
 
     async function refreshDocs() {
-      const rows = await fetch("/documents").then((r) => r.json());
+      const rows = await fetch("/documents", { headers: authHeaders() }).then((r) => r.json());
       docsCache = Array.isArray(rows) ? rows : [];
       const previously = new Set(selectedDocIds());
       const list = document.getElementById("doclist");
@@ -140,8 +338,9 @@
       }
       list.innerHTML = docsCache.map((d) => `
         <div class="doc-row">
-          <input class="doc-check" type="checkbox" id="doc-${d.id}" value="${d.id}" ${previously.has(d.id) ? "checked" : ""} />
-          <label for="doc-${d.id}"><strong>${d.filename}</strong><br>${d.chunks} chunks</label>
+          <input class="doc-check" type="checkbox" id="doc-${esc(d.id)}" value="${esc(d.id)}" ${previously.has(d.id) ? "checked" : ""} />
+          <label for="doc-${esc(d.id)}"><strong>${esc(d.filename)}</strong><br>${esc(d.chunks)} chunks</label>
+          ${role === "admin" ? `<button type="button" class="danger delete-doc" data-id="${esc(d.id)}">Delete</button>` : ""}
         </div>
       `).join("");
     }
@@ -152,7 +351,7 @@
       const document_ids = selectedDocIds();
       const res = await fetch("/query", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           question,
           session_id: sessionId,
@@ -163,24 +362,24 @@
       const data = await res.json();
       if (!res.ok) {
         err.hidden = false;
-        err.textContent = data.detail || "Query failed";
+        err.textContent = detailText(data, "Query failed");
         return;
       }
       sessionId = data.session_id;
       localStorage.setItem("ragSession", sessionId);
       lastResult = data;
-      document.getElementById("answer").textContent = data.answer;
+      document.getElementById("answer").innerHTML = renderAnswer(data.answer);
       document.getElementById("exportMd").disabled = false;
       document.getElementById("printPdf").disabled = false;
       document.getElementById("sources").innerHTML = (data.sources || []).map((s) =>
-        `<div class="src" data-chunk="${s.chunk_id}" role="button" tabindex="0">
-          <strong>${s.document}</strong>${s.page ? " · p." + s.page : ""} · score ${s.score}
-          <br>${s.snippet}
+        `<div class="src" data-chunk="${esc(s.chunk_id)}" role="button" tabindex="0">
+          <strong>${esc(s.document)}</strong>${s.page ? " · p." + esc(s.page) : ""} · score ${esc(s.score)}
+          <br>${esc(s.snippet)}
           <br><span style="color:var(--accent)">Click to preview full chunk</span>
         </div>`
       ).join("");
       followupsEl.innerHTML = (data.follow_ups || []).map((q) =>
-        `<button type="button" class="chip" data-q="${q.replace(/"/g, "&quot;")}">${q}</button>`
+        `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`
       ).join("");
     }
 
@@ -190,11 +389,29 @@
       if (!files.length) return;
       const body = new FormData();
       for (const f of files) body.append("files", f);
-      const res = await fetch("/upload", { method: "POST", body });
+      const res = await fetch("/upload", { method: "POST", headers: authHeaders(), body });
       const data = await res.json();
-      if (!res.ok) { err.hidden = false; err.textContent = data.detail || "Upload failed"; return; }
+      if (!res.ok) { err.hidden = false; err.textContent = detailText(data, "Upload failed"); return; }
       refreshDocs();
+      if (role === "admin") refreshAdmin();
     };
+
+    document.getElementById("doclist").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".delete-doc");
+      if (!btn) return;
+      const res = await fetch("/documents/" + btn.getAttribute("data-id"), {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        err.hidden = false;
+        err.textContent = detailText(data, "Delete failed");
+        return;
+      }
+      refreshDocs();
+      refreshAdmin();
+    });
 
     document.getElementById("ask").onclick = () => askQuestion(document.getElementById("q").value);
 
@@ -211,11 +428,11 @@
       if (!row) return;
       const chunkId = row.getAttribute("data-chunk");
       if (!chunkId) return;
-      const res = await fetch(`/chunks/${chunkId}`);
+      const res = await fetch(`/chunks/${chunkId}`, { headers: authHeaders() });
       const data = await res.json();
       if (!res.ok) {
         err.hidden = false;
-        err.textContent = data.detail || "Could not load chunk";
+        err.textContent = detailText(data, "Could not load chunk");
         return;
       }
       document.getElementById("previewTitle").textContent = data.filename;
@@ -234,7 +451,7 @@
       if (!lastResult) return;
       const res = await fetch("/export", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           question: document.getElementById("q").value,
           answer: lastResult.answer,
@@ -245,7 +462,7 @@
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         err.hidden = false;
-        err.textContent = data.detail || "Export failed";
+        err.textContent = detailText(data, "Export failed");
         return;
       }
       const blob = await res.blob();
@@ -262,7 +479,87 @@
       window.print();
     };
 
-    refreshDocs();
+    document.getElementById("login").onclick = async () => {
+      const loginErr = document.getElementById("loginErr");
+      loginErr.hidden = true;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      if (!email || password.length < 8) {
+        loginErr.hidden = false;
+        loginErr.textContent = "Enter your email and a password of at least 8 characters.";
+        return;
+      }
+      const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        loginErr.hidden = false;
+        loginErr.textContent = detailText(data, "Sign in failed");
+        return;
+      }
+      token = data.token;
+      localStorage.setItem("ragToken", token);
+      showApp(data.user);
+    };
+
+    document.getElementById("addUser").onclick = async () => {
+      err.hidden = true;
+      const res = await fetch("/auth/users", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          email: document.getElementById("newEmail").value,
+          password: document.getElementById("newPassword").value,
+          role: document.getElementById("newRole").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.hidden = false;
+        err.textContent = detailText(data, "Could not add user");
+        return;
+      }
+      document.getElementById("newEmail").value = "";
+      document.getElementById("newPassword").value = "";
+      refreshAdmin();
+    };
+
+    document.getElementById("savePassword").onclick = async () => {
+      err.hidden = true;
+      const res = await fetch("/auth/password", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          current_password: document.getElementById("currentPassword").value,
+          new_password: document.getElementById("nextPassword").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.hidden = false;
+        err.textContent = detailText(data, "Could not update password");
+        return;
+      }
+      token = data.token;
+      localStorage.setItem("ragToken", token);
+      document.getElementById("currentPassword").value = "";
+      document.getElementById("nextPassword").value = "";
+      err.hidden = false;
+      err.style.color = "var(--accent)";
+      err.textContent = "Password updated.";
+    };
+
+    document.getElementById("logout").onclick = async () => {
+      await fetch("/auth/logout", { method: "POST", headers: authHeaders() });
+      token = "";
+      localStorage.removeItem("ragToken");
+      showLogin();
+    };
+
+    restoreSession();
   </script>
 </body>
 </html>
