@@ -44,3 +44,11 @@ def test_ingest_and_retrieve(isolated_store, tmp_path):
     hits = retrieve("How many remote days?", top_k=2)
     assert hits
     assert hits[0]["document"] == "policy.md"
+
+
+def test_retrieve_stays_inside_workspace(isolated_store, tmp_path):
+    other = tmp_path / "secret.md"
+    other.write_text("The launch code is hidden in the vault.", encoding="utf-8")
+    ingest_file(other, "secret.md", workspace_id="workspace-b")
+    hits = retrieve("What is the launch code?", top_k=2, workspace_id="workspace-a")
+    assert hits == []

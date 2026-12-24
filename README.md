@@ -2,12 +2,13 @@
 
 **Repository name: `AI-Knowledge-Assistant`**
 
-Retrieval-Augmented Generation (RAG) over private documents. Upload PDF, DOCX, TXT, or Markdown, ask a question, and get an answer with source citations.
+Retrieval-Augmented Generation (RAG) over private documents. Sign in, upload PDF, DOCX, TXT, or Markdown, ask a question, and get an answer with source citations.
 
 Works offline by default (local MiniLM embeddings + grounded extractive answers). Set `OPENAI_API_KEY` or Ollama to use a full LLM.
 
 ## Features
 
+- Sign-in, admin and member roles, and password change
 - Upload PDF / DOCX / TXT / MD
 - Recursive chunking (size 1000, overlap 150)
 - Local embeddings (`all-MiniLM-L6-v2`)
@@ -37,10 +38,18 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000
 
+Sign in with the admin account from `.env`. Until you change it, the local default is `admin@example.com` / `change-me-now`.
+
 The sample **Northwind Labs employee handbook** is indexed on first start.
 
 ```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"admin@example.com\",\"password\":\"change-me-now\"}" \
+  | python -c "import sys,json; print(json.load(sys.stdin)['token'])")
+
 curl -s -X POST http://127.0.0.1:8000/query \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"question\": \"How many remote days are allowed per week?\"}"
 ```
@@ -57,7 +66,12 @@ streamlit run frontend/streamlit_app.py
 |---|---|---|
 | GET | `/` | Demo UI |
 | GET | `/health` | Store + model status |
-| POST | `/upload` | Multipart `files` |
+| POST | `/auth/login` | `{ "email", "password" }` → session token |
+| GET | `/auth/me` | Current user |
+| POST | `/auth/password` | Signed-in user changes password |
+| POST | `/auth/users` | Admin creates a workspace user |
+| GET | `/audit` | Admin audit log |
+| POST | `/upload` | Admin multipart `files` |
 | GET | `/documents` | Indexed files |
 | DELETE | `/documents/{id}` | Remove a file and its chunks |
 | GET | `/chunks/{id}` | Full chunk text for citation preview |
@@ -85,4 +99,21 @@ docker compose up --build
 
 Python, FastAPI, sentence-transformers, pypdf, python-docx, NumPy/SQLite vector store, optional OpenAI or Ollama.
 
-This is a portfolio RAG demo, not a multi-tenant compliance product. Add `OPENAI_API_KEY` for stronger generation; keep documents off public hosts if they are confidential.
+## Sell a pilot
+
+This install is ready for a paid pilot with one organization.
+
+1. Copy `.env.example` to `.env`.
+2. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SECRET_KEY` to values the customer will own.
+3. Start the app and sign in.
+4. Change the admin password in the UI, or set `ADMIN_PASSWORD` before the first customer login if the account still uses the factory password.
+5. An admin uploads the customer’s documents and adds member accounts. Members can ask questions and export cited answers.
+6. Documents, chunks, and chat history stay inside the signed-in workspace.
+
+Default login before you change it: `admin@example.com` / `change-me-now`.
+
+What a pilot includes: login, admin and member roles, password change, one private workspace per install, cited answers, refusal when the files do not support an answer, upload limits, document delete, and an admin audit log.
+
+What it does not include yet: billing, SSO, encryption at rest, or a compliance certification. Do not sell it as a bank or hospital system until those controls exist.
+
+Add `OPENAI_API_KEY` for stronger generation. Keep confidential documents on a host the customer controls.

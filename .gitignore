@@ -11,7 +11,7 @@ venv/
 .vscode/
 data/chroma/
 data/store.sqlite3
-data/documents/*
+data/documents/**
 !data/documents/.gitkeep
 data/uploads/
 *.log
