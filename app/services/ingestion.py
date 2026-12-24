@@ -10,7 +10,7 @@ from app.utils.chunking import recursive_split
 from app.utils.file_handlers import extract_pages
 
 
-def ingest_file(path: Path, filename: str | None = None) -> dict:
+def ingest_file(path: Path, filename: str | None = None, workspace_id: str | None = None) -> dict:
     settings = get_settings()
     name = filename or path.name
     pages = extract_pages(path)
@@ -31,8 +31,11 @@ def ingest_file(path: Path, filename: str | None = None) -> dict:
                 "embedding": vector,
             }
         )
-    doc_id = vector_store.add_document(name, path.suffix.lower().lstrip("."), chunks)
-    dest = settings.documents_dir / name
+    workspace_id = workspace_id or vector_store.default_workspace_id()
+    doc_id = vector_store.add_document(name, path.suffix.lower().lstrip("."), chunks, workspace_id)
+    folder = settings.documents_dir / workspace_id
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = folder / f"{doc_id}_{name}"
     if path.resolve() != dest.resolve():
         dest.write_bytes(path.read_bytes())
     return {"id": doc_id, "filename": name, "chunks": len(chunks)}

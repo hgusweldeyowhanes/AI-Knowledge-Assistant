@@ -29,11 +29,14 @@ def generate_answer(
     chunks: list[dict],
     session_id: str | None = None,
     compare: bool = False,
+    workspace_id: str | None = None,
 ) -> tuple[str, str]:
     settings = get_settings()
     if not chunks:
         return "I don't have enough information.", "none"
-    history = vector_store.session_history(session_id) if session_id else []
+    history = (
+        vector_store.session_history(session_id, workspace_id=workspace_id) if session_id else []
+    )
     if settings.openai_api_key:
         return _openai_answer(question, chunks, history, compare=compare), settings.llm_model
     if settings.ollama_base_url:
@@ -92,8 +95,28 @@ def _ollama_answer(
     return (data.get("response") or "").strip()
 
 
+_STOP = {
+    "how", "many", "can", "the", "a", "an", "of", "to", "for", "in", "on", "is",
+    "are", "what", "does", "do", "per", "and", "or", "a", "be", "with",
+}
+_GENERIC = {"day", "days", "employee", "employees", "work", "company", "time"}
+
+
+def _terms(text: str) -> set[str]:
+    terms = set()
+    for term in re.findall(r"[a-z0-9]+", text.lower()):
+        if term.endswith("ly") and len(term) > 4:
+            term = term[:-2]
+        if term.endswith("s") and len(term) > 3:
+            term = term[:-1]
+        if term not in _STOP:
+            terms.add(term)
+    return terms
+
+
 def _extractive_answer(question: str, chunks: list[dict], compare: bool = False) -> str:
-    q_terms = set(re.findall(r"[a-z0-9]+", question.lower()))
+    q_terms = _terms(question)
+    distinctive = q_terms - _GENERIC
     by_doc: dict[str, list[tuple[float, str, dict]]] = {}
     for chunk in chunks:
         doc = chunk["document"]
@@ -102,7 +125,9 @@ def _extractive_answer(question: str, chunks: list[dict], compare: bool = False)
             sent = sent.strip()
             if len(sent) < 20:
                 continue
-            terms = set(re.findall(r"[a-z0-9]+", sent.lower()))
+            terms = _terms(sent)
+            if distinctive and not (distinctive & terms):
+                continue
             overlap = len(q_terms & terms) / max(len(q_terms), 1)
             by_doc[doc].append((overlap, sent, chunk))
 

@@ -54,10 +54,16 @@ def retrieve(
     source: str | None = None,
     document_ids: list[str] | None = None,
     sources: list[str] | None = None,
+    workspace_id: str | None = None,
 ) -> list[dict]:
     settings = get_settings()
     k = top_k or settings.top_k
-    chunks = vector_store.fetch_chunks(source=source, document_ids=document_ids, sources=sources)
+    chunks = vector_store.fetch_chunks(
+        source=source,
+        document_ids=document_ids,
+        sources=sources,
+        workspace_id=workspace_id,
+    )
     if not chunks:
         return []
     query_vec = embed_query(question)

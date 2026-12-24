@@ -1,8 +1,18 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ALLOWED_SUFFIXES = {".pdf", ".docx", ".txt", ".md"}
+
+
+def safe_filename(name: str) -> str:
+    base = Path(name or "").name
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", base).strip("._")
+    suffix = Path(cleaned).suffix.lower()
+    if not cleaned or suffix not in ALLOWED_SUFFIXES:
+        raise ValueError(f"Unsupported file type: {suffix or 'unknown'}")
+    return cleaned
 
 
 def extract_pages(path: Path) -> list[tuple[int | None, str]]:
